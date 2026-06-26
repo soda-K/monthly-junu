@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monthly Junu</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐹</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Gothic+A1:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f0f4fa;
+    --card:#ffffff;
+    --ink:#13233f;
+    --muted:#8492a8;
+    --line:#dde4ee;
+    --wine:#1f54a0;
+    --wine-soft:#dde8f7;
+    --wine-ink:#10366e;
+    --sun:#d9534f;
+    --sat:#2f6df0;
+    --today:#13233f;
+    --shadow:0 1px 2px rgba(19,35,63,.05),0 8px 24px rgba(19,35,63,.07);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{background:#dfe6f0;color:var(--ink);
+    font-family:"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .app{max-width:460px;margin:0 auto;min-height:100vh;
+    background-color:var(--paper);
+    background-image:linear-gradient(180deg,#0c1f3c 0,#0c1f3c 140px,#16315c 184px,var(--paper) 250px);
+    background-repeat:no-repeat;
+    position:relative;box-shadow:0 0 60px rgba(0,0,0,.08)}
+
+  /* Header */
+  .stars{position:absolute;top:0;left:0;right:0;height:160px;overflow:hidden;pointer-events:none;z-index:0}
+  .starsf{z-index:3}
+  .stars i{position:absolute;display:block;background:#fff;border-radius:50%;
+    box-shadow:0 0 4px rgba(255,255,255,.7);opacity:.2;animation:twinkle linear infinite}
+  .stars i.spark{background:#e6f0ff;border-radius:0;box-shadow:0 0 8px rgba(200,222,255,.95);
+    clip-path:polygon(50% 0%,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0% 50%,39% 39%)}
+  @keyframes twinkle{0%,100%{opacity:.12;transform:scale(.7)}50%{opacity:.95;transform:scale(1.05)}}
+  @media (prefers-reduced-motion:reduce){.stars i{animation:none;opacity:.4}}
+  .topbar{display:flex;justify-content:center;align-items:center;padding:22px 18px 12px;
+    background:transparent;position:relative;z-index:2}
+  .topbar .logo{font-family:"Noto Serif KR",serif;font-weight:700;font-size:31px;
+    letter-spacing:-.01em;
+    background:linear-gradient(100deg,#a9cdff 0%,#dcebff 30%,#ffffff 50%,#dcebff 70%,#a9cdff 100%);
+    background-size:220% auto;-webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+    filter:drop-shadow(0 2px 12px rgba(130,175,245,.45));
+    animation:shine 3s linear infinite}
+  @keyframes shine{to{background-position:-220% center}}
+  @media (prefers-reduced-motion:reduce){.topbar .logo{animation:none;background-position:0 center}}
+
+  /* D-day */
+  .dday{display:flex;justify-content:center;align-items:baseline;gap:8px;padding:0 16px;
+    margin-bottom:22px;position:relative;z-index:2}
+  .dday .item{display:inline-flex;align-items:baseline;gap:6px}
+  .dday .emo{font-size:13px}
+  .dday .lb{font-size:12px;font-weight:600;color:#dce6f6}
+  .dday .dv{font-family:"Gothic A1","Noto Sans KR",sans-serif;font-weight:800;font-size:13px;color:#bcd6ff;
+    font-variant-numeric:tabular-nums}
+  .dday .sep2{color:rgba(190,212,244,.4);font-size:12px;align-self:center}
+
+  /* Body sheet (헤더 위로 둥글게 올라오는 본문) */
+  .sheet{position:relative;z-index:2;background:var(--paper);
+    border-radius:20px 20px 0 0;margin-top:-8px;padding-top:20px;
+    box-shadow:0 -9px 24px rgba(8,22,46,.28)}
+
+  /* Tabs */
+  .tabs{display:flex;gap:6px;padding:6px 16px 0;background:var(--paper);position:sticky;top:0;z-index:5;
+    border-bottom:1px solid var(--line)}
+  .tab{flex:1;border:none;background:transparent;font-family:inherit;font-size:14px;font-weight:700;
+    color:var(--muted);padding:12px 6px;border-radius:12px 12px 0 0;cursor:pointer;position:relative}
+  .tab.on{color:var(--wine-ink)}
+  .tab.on::after{content:"";position:absolute;left:18%;right:18%;bottom:-1px;height:3px;
+    background:var(--wine);border-radius:3px}
+
+  .panel{padding:16px;display:none}
+  .panel.on{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  /* Month nav */
+  .monthbar{display:flex;align-items:center;justify-content:center;gap:18px;margin:2px 0 14px}
+  .monthbar button{border:1px solid var(--line);background:var(--card);width:38px;height:38px;border-radius:50%;
+    font-size:16px;color:var(--wine-ink);cursor:pointer;display:grid;place-items:center;box-shadow:var(--shadow)}
+  .monthbar button:disabled{opacity:.3;cursor:default}
+  .monthtitle{font-family:"Noto Serif KR",serif;font-weight:700;font-size:19px;min-width:140px;text-align:center}
+  .monthtitle small{display:block;font-family:"Noto Sans KR";font-weight:500;font-size:11px;color:var(--muted);margin-top:2px}
+
+  /* Calendar grid */
+  .cal{background:var(--card);border-radius:16px;padding:10px 8px 12px;box-shadow:var(--shadow)}
+  .dow{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11.5px;font-weight:700;
+    color:var(--muted);padding:4px 0 8px}
+  .dow span:first-child{color:var(--sun)} .dow span:last-child{color:var(--sat)}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+  .cell{min-height:54px;border-radius:10px;padding:5px 4px 4px;text-align:left;position:relative;
+    display:flex;flex-direction:column;gap:3px;background:transparent}
+  .cell .num{font-size:12.5px;font-weight:600;color:var(--ink)}
+  .cell.out .num{color:#b9c1cd}
+  .cell.sun .num{color:var(--sun)} .cell.sat .num{color:var(--sat)}
+  .cell.hol .num{color:var(--sun)}
+  .cell.today .num{background:var(--today);color:#fff;width:21px;height:21px;border-radius:50%;
+    display:grid;place-items:center;font-size:11.5px}
+  .cell.has{background:var(--wine-soft);cursor:pointer}
+  .cell.has.sel{outline:2px solid var(--wine);outline-offset:-2px}
+  .chip{font-size:9.5px;font-weight:700;line-height:1.25;color:#fff;background:var(--wine);
+    border-radius:5px;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* Day detail */
+  .detail{margin-top:14px;background:var(--card);border-radius:16px;padding:16px;box-shadow:var(--shadow);
+    border:1px solid var(--line)}
+  .detail .dhead{font-family:"Noto Serif KR",serif;font-weight:700;font-size:15px;margin-bottom:4px;
+    display:flex;align-items:baseline;gap:8px}
+  .detail .dhead small{font-weight:500;font-size:12px;color:var(--muted)}
+  .ev{padding:14px 0;border-top:1px solid var(--line)}
+  .ev:first-of-type{border-top:none;padding-top:8px}
+  .ev .top{display:flex;align-items:center;gap:12px}
+  .ev .time{font-family:"Noto Serif KR",serif;font-weight:700;font-size:18px;color:var(--wine);min-width:54px}
+  .ev .meta .t{font-size:14px;font-weight:700}
+  .ev .meta .r{font-size:12px;color:var(--muted);margin-top:1px}
+
+  .castlabel{font-size:10.5px;font-weight:700;letter-spacing:.04em;color:var(--muted);margin:12px 0 8px}
+  .cast{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .crole{background:#f3f7fc;border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+  .crole .rl{font-size:10px;color:var(--muted);font-weight:600}
+  .crole .nm{font-size:13.5px;font-weight:700;margin-top:1px}
+  .crole .nm .bdg{font-size:9px;font-weight:700;color:#fff;background:var(--sun);
+    border-radius:4px;padding:1px 4px;margin-left:4px;vertical-align:middle}
+  .crole.me{background:var(--wine-soft);border-color:#b6cbeb}
+  .crole.me .rl{color:var(--wine)}
+  .crole.me .nm{color:var(--wine-ink)}
+  .empty{color:var(--muted);font-size:13px;text-align:center;padding:14px 0}
+
+  /* List tab */
+  .show{background:var(--card);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px;
+    border:1px solid var(--line)}
+  .show .playbill{background:linear-gradient(135deg,#1a3a68,#0c1f3c);color:#e8eef8;padding:16px 18px}
+  .show .playbill .ptitle{font-family:"Noto Serif KR",serif;font-weight:700;font-size:18px}
+  .show .playbill .role{display:inline-flex;align-items:center;gap:6px;margin-top:8px;
+    background:rgba(168,196,235,.15);border:1px solid rgba(168,196,235,.4);color:#a9c5ea;
+    font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px}
+  .show .playbill .cnt{float:right;font-size:12px;color:#b0c2dc;font-weight:500}
+  .seslist{padding:2px 0 6px}
+  .seshead{padding:7px 14px;font-size:11px;font-weight:800;color:var(--wine-ink);
+    letter-spacing:.05em;background:var(--wine-soft)}
+  .ses{display:flex;align-items:baseline;gap:7px;padding:10px 14px;border-top:1px solid var(--line);font-size:13px}
+  .ses:first-child{border-top:none}
+  .ses.past{color:#aeb6c3}
+  .sdt{font-weight:700;white-space:nowrap;flex:0 0 auto}
+  .sdt .wd{font-style:normal;font-size:11px;font-weight:600;margin-left:3px;color:var(--muted)}
+  .sdt .wd.sun{color:var(--sun)} .sdt .wd.sat{color:var(--sat)}
+  .ses.past .sdt .wd{color:#aeb6c3}
+  .stm{font-family:"Noto Serif KR",serif;font-weight:700;color:var(--wine);white-space:nowrap;flex:0 0 auto}
+  .ses.past .stm{color:#b9c1cd}
+  .sco{color:#5d6f8c;flex:1 1 auto;min-width:0;line-height:1.4;font-size:12px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sco .sep{color:#b4c0d0;margin:0 2px}
+  .sco .me{color:var(--wine);font-weight:700}
+  .ses.past .sco{color:#aeb6c3}
+  .ses.past .sco .me{color:#9fb0c8}
+  .sesempty{padding:18px 16px;text-align:center;color:var(--muted);font-size:13px}
+
+  footer{padding:18px 20px 30px;text-align:center;color:var(--muted);font-size:11px;line-height:1.6}
+  footer .upd{display:block;margin-bottom:4px;font-weight:600;color:var(--ink)}
+  .note{background:#eef4fc;border:1px solid #d8e4f5;border-radius:12px;padding:12px 14px;
+    font-size:11.5px;color:#5d6f8c;line-height:1.55;margin-bottom:16px}
+  .note b{color:var(--wine-ink)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="stars starsb" aria-hidden="true"></div>
+  <div class="stars starsf" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <span class="logo">Monthly Junu</span>
+  </header>
+
+  <div class="dday" id="dday"></div>
+
+  <div class="sheet">
+  <div class="tabs">
+    <button class="tab on" data-tab="cal">달력</button>
+    <button class="tab" data-tab="list">공연별 목록</button>
+  </div>
+
+  <!-- CALENDAR -->
+  <section class="panel on" id="cal">
+    <div class="monthbar">
+      <button id="prev">‹</button>
+      <div class="monthtitle" id="mtitle"></div>
+      <button id="next">›</button>
+    </div>
+    <div class="cal">
+      <div class="dow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+      <div class="grid" id="grid"></div>
+    </div>
+    <div class="detail" id="detail"></div>
+  </section>
+
+  <!-- LIST -->
+  <section class="panel" id="list">
+    <div id="shows"></div>
+  </section>
+
+  <footer>made by 🌮</footer>
+  </div>
+</div>
+
+<script>
+/* ---------- 데이터 ---------- */
+const TODAY = new Date(2026,5,22); // 2026-06-22
+const ROLE_ORDER = ["표도르","드미트리","이반","알료샤","스메르쟈코프","피아니스트"];
+
+const SHOWS = [
+  {
+    id:"karamazov",
+    title:"브라더스 까라마조프",
+    role:"스메르쟈코프 役",
+    actor:"이준우",
+    dates:[
+      {d:"2026-07-01",t:"16:00",cast:{표도르:"도창선",드미트리:"조풍래",이반:"강정우",알료샤:"김대현",피아니스트:"조재철"}},
+      {d:"2026-07-03",t:"20:00",cast:{표도르:"도창선",드미트리:"백인태",이반:"임강성",알료샤:"황민수",피아니스트:"조영훈"}},
+      {d:"2026-07-08",t:"16:00",cast:{표도르:"도창선",드미트리:"조풍래",이반:"유승현",알료샤:"김대현",피아니스트:"조영훈"}},
+      {d:"2026-07-08",t:"20:00",cast:{표도르:"심재현",드미트리:"조풍래",이반:"김재범",알료샤:"황민수",피아니스트:"조영훈"}},
+      {d:"2026-07-11",t:"15:00",cast:{표도르:"김주호",드미트리:"백인태",이반:"임강성",알료샤:"황민수",피아니스트:"조재철"}},
+      {d:"2026-07-14",t:"20:00",cast:{표도르:"김주호",드미트리:"서승원",이반:"임강성",알료샤:"황민수",피아니스트:"조영훈"},badges:{드미트리:"첫공"}},
+      {d:"2026-07-19",t:"14:00",cast:{표도르:"심재현",드미트리:"양승리",이반:"임강성",알료샤:"김지철",피아니스트:"조재철"}},
+      {d:"2026-07-22",t:"16:00",cast:{표도르:"심재현",드미트리:"조풍래",이반:"김재범",알료샤:"김지철",피아니스트:"조영훈"}},
+      {d:"2026-07-28",t:"20:00",cast:{표도르:"김주호",드미트리:"서승원",이반:"안재영",알료샤:"이선우",피아니스트:"조재철"}},
+      {d:"2026-07-29",t:"20:00",cast:{표도르:"심재현",드미트리:"조풍래",이반:"임강성",알료샤:"김지철",피아니스트:"조영훈"}},
+      {d:"2026-08-01",t:"15:00",cast:{표도르:"김주호",드미트리:"서승원",이반:"임강성",알료샤:"이선우",피아니스트:"조영훈"}},
+      {d:"2026-08-04",t:"20:00",cast:{표도르:"도창선",드미트리:"조풍래",이반:"안재영",알료샤:"김지철",피아니스트:"조재철"}},
+      {d:"2026-08-05",t:"16:00",cast:{표도르:"심재현",드미트리:"양승리",이반:"임강성",알료샤:"이선우",피아니스트:"조영훈"}},
+      {d:"2026-08-09",t:"18:00",cast:{표도르:"김주호",드미트리:"양승리",이반:"안재영",알료샤:"이선우",피아니스트:"양찬영"}},
+      {d:"2026-08-11",t:"20:00",cast:{표도르:"도창선",드미트리:"조풍래",이반:"유승현",알료샤:"김지철",피아니스트:"조영훈"}},
+      {d:"2026-08-12",t:"16:00",cast:{표도르:"심재현",드미트리:"양승리",이반:"안재영",알료샤:"김대현",피아니스트:"조재철"}},
+      {d:"2026-08-14",t:"20:00",cast:{표도르:"도창선",드미트리:"조풍래",이반:"김재범",알료샤:"김지철",피아니스트:"조재철"}},
+      {d:"2026-08-15",t:"15:00",cast:{표도르:"심재현",드미트리:"조풍래",이반:"임강성",알료샤:"김지철",피아니스트:"조영훈"}},
+      {d:"2026-08-15",t:"19:00",cast:{표도르:"도창선",드미트리:"서승원",이반:"김재범",알료샤:"김지철",피아니스트:"조영훈"}},
+      {d:"2026-08-16",t:"18:00",cast:{표도르:"심재현",드미트리:"양승리",이반:"임강성",알료샤:"김대현",피아니스트:"조재철"}}
+    ]
+  }
+];
+
+const WD = ["일","월","화","수","목","금","토"];
+const HOLIDAYS = new Set(["2026-07-17","2026-08-17"]);
+const parse = s => { const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); };
+const key = dt => `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`;
+const isPast = s => parse(s) < TODAY;
+
+/* 날짜별 이벤트 맵 */
+const EVENTS = {};
+SHOWS.forEach(s=>s.dates.forEach(x=>{
+  (EVENTS[x.d] = EVENTS[x.d]||[]).push({show:s.title, type:s.type||"play", role:s.role, actor:s.actor, time:x.t, cast:x.cast||{}, badges:x.badges||{}, performers:s.performers||null});
+}));
+Object.values(EVENTS).forEach(a=>a.sort((p,q)=>p.time.localeCompare(q.time)));
+
+/* 데이터가 있는 달 목록 */
+const MONTHS = [...new Set(SHOWS.flatMap(s=>s.dates.map(x=>x.d.slice(0,7))))].sort();
+let mIdx = Math.max(0, MONTHS.indexOf(key(TODAY).slice(0,7)));
+let selected = null;
+
+/* ---------- 달력 렌더 ---------- */
+function renderCal(){
+  const [Y,M] = MONTHS[mIdx].split("-").map(Number);
+  const monthCount = SHOWS.flatMap(s=>s.dates).filter(d=>d.d.startsWith(MONTHS[mIdx])).length;
+  document.getElementById("mtitle").innerHTML =
+    `${Y}년 ${M}월<small>${monthCount}회</small>`;
+  document.getElementById("prev").disabled = mIdx===0;
+  document.getElementById("next").disabled = mIdx===MONTHS.length-1;
+
+  const start = new Date(Y,M-1,1).getDay();
+  const days = new Date(Y,M,0).getDate();
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+
+  const prevDays = new Date(Y,M-1,0).getDate();
+  for(let i=0;i<start;i++) grid.appendChild(makeCell(prevDays-start+1+i, i%7, true, null));
+  for(let d=1;d<=days;d++){
+    const dt = new Date(Y,M-1,d);
+    grid.appendChild(makeCell(d, dt.getDay(), false, key(dt)));
+  }
+  const used = start+days, tail = (7-used%7)%7;
+  for(let i=1;i<=tail;i++) grid.appendChild(makeCell(i,(used+i-1)%7,true,null));
+
+  const inMonth = [...new Set(SHOWS.flatMap(s=>s.dates).filter(x=>x.d.startsWith(MONTHS[mIdx])).map(x=>x.d))].sort();
+  if(!selected || !selected.startsWith(MONTHS[mIdx])){
+    selected = inMonth.find(d=>!isPast(d)) || inMonth[0] || null;
+  }
+  highlightSel();
+  renderDetail();
+}
+
+function makeCell(num, dow, out, k){
+  const c = document.createElement("div");
+  c.className = "cell" + (out?" out":"") + (dow===0?" sun":dow===6?" sat":"");
+  if(!out && HOLIDAYS.has(k)) c.classList.add("hol");
+  if(!out && k===key(TODAY)) c.classList.add("today");
+  const n = document.createElement("div"); n.className="num"; n.textContent=num; c.appendChild(n);
+  if(!out && EVENTS[k]){
+    c.classList.add("has"); c.dataset.k=k;
+    EVENTS[k].forEach(e=>{
+      const chip=document.createElement("div"); chip.className="chip"; chip.textContent=e.time; c.appendChild(chip);
+    });
+    c.onclick=()=>{ selected=k; highlightSel(); renderDetail(); };
+  }
+  return c;
+}
+function highlightSel(){
+  document.querySelectorAll(".cell.has").forEach(c=>c.classList.toggle("sel", c.dataset.k===selected));
+}
+function renderDetail(){
+  const box = document.getElementById("detail");
+  if(!selected || !EVENTS[selected]){ box.innerHTML='<div class="empty">날짜를 선택하면 회차와 출연진이 표시됩니다.</div>'; return; }
+  const dt = parse(selected);
+  let h = `<div class="dhead">${dt.getMonth()+1}월 ${dt.getDate()}일 <small>(${WD[dt.getDay()]}요일)</small></div>`;
+  EVENTS[selected].forEach(e=>{
+    if(e.type==="event"){
+      h += `<div class="ev"><div class="top"><div class="time">${e.time}</div>
+        <div class="meta"><div class="t">${e.show}</div><div class="r">${e.actor}</div></div></div>`;
+      h += `<div class="castlabel">출연</div><div class="cast">`;
+      e.performers.forEach(p=>{
+        const me = p===e.actor;
+        h += `<div class="crole${me?' me':''}"><div class="nm">${p}</div></div>`;
+      });
+      h += `</div></div>`;
+      return;
+    }
+    h += `<div class="ev"><div class="top"><div class="time">${e.time}</div>
+      <div class="meta"><div class="t">${e.show}</div><div class="r">${e.role} · ${e.actor}</div></div></div>`;
+    h += `<div class="castlabel">함께 출연하는 배우</div><div class="cast">`;
+    ROLE_ORDER.forEach(role=>{
+      const me = role==="스메르쟈코프";
+      const name = me ? e.actor : (e.cast[role]||"-");
+      const bdg = (me && e.badges["스메르쟈코프"]) ? `<span class="bdg">${e.badges["스메르쟈코프"]}</span>` : "";
+      h += `<div class="crole${me?' me':''}"><div class="rl">${role}</div><div class="nm">${name}${bdg}</div></div>`;
+    });
+    h += `</div></div>`;
+  });
+  box.innerHTML = h;
+}
+document.getElementById("prev").onclick=()=>{ if(mIdx>0){mIdx--; selected=null; renderCal();} };
+document.getElementById("next").onclick=()=>{ if(mIdx<MONTHS.length-1){mIdx++; selected=null; renderCal();} };
+
+/* ---------- 공연별 목록 렌더 ---------- */
+function renderList(){
+  const wrap = document.getElementById("shows");
+  wrap.innerHTML = "";
+  const now = new Date();
+  const realToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  SHOWS.forEach(s=>{
+    const isEvent = s.type==="event";
+    const sorted = [...s.dates].sort((a,b)=> (a.d+a.t).localeCompare(b.d+b.t));
+    const visible = sorted.filter(x=> parse(x.d) >= realToday);
+    let rows = "";
+    let lastPhase = null;
+    visible.forEach(x=>{
+      if(!isEvent){
+        const phase = x.d < "2026-07-28" ? "3차" : "4차";
+        if(phase !== lastPhase){ rows += `<div class="seshead">${phase}</div>`; lastPhase = phase; }
+      }
+      const dt = parse(x.d), w = dt.getDay();
+      const wcls = w===0?"sun":w===6?"sat":"";
+      const coHtml = isEvent
+        ? s.performers.filter(p=>p!==s.actor).join('<span class="sep">·</span>')
+        : ["표도르","드미트리","이반","알료샤","피아니스트"].map(r=> x.cast[r]).join('<span class="sep">·</span>');
+      rows += `<div class="ses">
+        <span class="sdt">${dt.getMonth()+1}.${dt.getDate()}<i class="wd ${wcls}">${WD[w]}</i></span>
+        <span class="stm">${x.t}</span>
+        <span class="sco">${coHtml}</span>
+      </div>`;
+    });
+    if(!rows) rows = `<div class="sesempty">남은 일정이 없습니다.</div>`;
+    wrap.insertAdjacentHTML("beforeend", `
+      <div class="show">
+        <div class="playbill">
+          <span class="cnt">예정 ${visible.length}회</span>
+          <div class="ptitle">${s.title}</div>
+          <span class="role">${isEvent ? s.performers.join(" · ") : s.role}</span>
+        </div>
+        <div class="seslist">${rows}</div>
+      </div>`);
+  });
+}
+
+/* ---------- 탭 ---------- */
+document.querySelectorAll(".tab").forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));
+    document.querySelectorAll(".panel").forEach(x=>x.classList.remove("on"));
+    t.classList.add("on");
+    document.getElementById(t.dataset.tab).classList.add("on");
+  };
+});
+
+/* ---------- D-day (실제 오늘 기준, 해당 연도 월·일까지 카운트다운 자동 갱신) ---------- */
+function renderDday(){
+  const n = new Date();
+  const today = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  const DAY = 86400000;
+
+  // 데뷔: 2021.05.19를 1일째로 하여 오늘까지 누적 일수 (D+)
+  // 단, 매년 데뷔 기념일(05.19) 당일에는 "N주년 🎉"으로 표기
+  const debut = new Date(2021,4,19);
+  const since = Math.round((today - debut)/DAY) + 1;
+  let debutVal;
+  const annivYears = today.getFullYear() - 2021;
+  if(today.getMonth()===4 && today.getDate()===19 && annivYears>=1){
+    debutVal = `${annivYears}주년 🎉`;
+  } else {
+    debutVal = `D+${since}`;
+  }
+
+  // 생일: 매년 반복, 올해 10.28이 지났으면 내년 기준 카운트다운 (D-)
+  let bday = new Date(today.getFullYear(),9,28);
+  if(bday < today) bday = new Date(today.getFullYear()+1,9,28);
+  const bUntil = Math.round((bday - today)/DAY);
+  const bdayVal = bUntil===0 ? "D-DAY" : `D-${bUntil}`;
+
+  document.getElementById("dday").innerHTML = `
+    <span class="item"><span class="emo">🐹</span><span class="dv">${debutVal}</span></span>
+    <span class="sep2">·</span>
+    <span class="item"><span class="emo">🎂</span><span class="dv">${bdayVal}</span></span>`;
+}
+
+renderDday();
+renderCal();
+renderList();
+
+/* ---------- 헤더 별 반짝임 ---------- */
+(function makeStars(){
+  const back = document.querySelector(".starsb");
+  const front = document.querySelector(".starsf");
+  if(!back || !front) return;
+
+  // 고정 큰 별(✨): 타이틀 양옆 — 왼쪽이 "Monthly" 앞
+  function spark(leftPct, topPx, size){
+    const s = document.createElement("i");
+    s.className = "spark";
+    s.style.left = leftPct + "%";
+    s.style.top = topPx + "px";
+    s.style.width = s.style.height = size + "px";
+    s.style.animationDuration = (2.4 + Math.random()*1.4) + "s";
+    s.style.animationDelay = (Math.random()*1.8) + "s";
+    front.appendChild(s);
+  }
+  spark(16, 26, 13);  // Monthly 앞 (고정)
+  spark(81, 31, 11);  // 타이틀 오른쪽 (고정·균형용)
+
+  // 작은/중간 별: 텍스트 주위(중앙 밴드)에만 뒤쪽으로 배치
+  const N = 15;
+  for(let i=0;i<N;i++){
+    const s = document.createElement("i");
+    const sz = Math.random()<0.35 ? 1.9 + Math.random()*0.3 : 1.1 + Math.random()*0.5;
+    s.style.left = (15 + Math.random()*70) + "%";   // 15~85% (텍스트 주위)
+    s.style.top = (10 + Math.random()*96) + "px";   // 10~106px
+    s.style.width = s.style.height = sz.toFixed(1) + "px";
+    s.style.animationDuration = (1.8 + Math.random()*2.8) + "s";
+    s.style.animationDelay = (Math.random()*3.5) + "s";
+    if(Math.random()<0.25) s.style.background = "#bcd6ff";
+    back.appendChild(s);
+  }
+})();
+
+</script>
+</body>
+</html>
